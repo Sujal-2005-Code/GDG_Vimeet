@@ -15,7 +15,7 @@ import useLiveRefetch from '../hooks/useLiveRefetch';
 import usePageMeta from '../hooks/usePageMeta';
 import { sameData } from '../lib/liveContent';
 import { socialKind } from '../lib/social';
-import { TEAM_ICON, TONE } from '../lib/teams';
+import { groupLabel, splitTenure, TEAM_ICON, TONE } from '../lib/teams';
 
 // Changes an admin can make that this page shows (see lib/liveContent.js).
 const LIVE_TOPICS = ['team', 'faculty'];
@@ -78,8 +78,29 @@ const Person = ({ member }) => (
   </li>
 );
 
+/** One collapsible group of people (a team) — the first group in a section starts open. */
+const TeamGroups = ({ groups }) =>
+  groups.map((group, i) => (
+    <details key={group.heading} data-reveal open={i === 0} className="group rounded-card border border-line bg-surface open:shadow-rest">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 sm:px-6 [&::-webkit-details-marker]:hidden">
+        <span className="flex items-baseline gap-3">
+          <span className="text-lg font-semibold text-ink">{groupLabel(group.heading)}</span>
+          <span className="text-sm text-ink-2">
+            {group.members.length} {group.members.length === 1 ? 'person' : 'people'}
+          </span>
+        </span>
+        <Icon name="chevron-down" className="size-5 shrink-0 text-ink-2 transition-transform duration-[var(--dur-base)] group-open:rotate-180" />
+      </summary>
+      <ul className="grid gap-3 px-5 pb-5 sm:grid-cols-2 sm:px-6 sm:pb-6 lg:grid-cols-3">
+        {group.members.map((member) => (
+          <Person key={member._id || member.name} member={member} />
+        ))}
+      </ul>
+    </details>
+  ));
+
 const Team = () => {
-  usePageMeta('Team', 'The people behind GDG On Campus Vishwaniketan — the recruitment teams, faculty guidance and the 2025-26 core team.');
+  usePageMeta('Team', 'The people behind GDG On Campus Vishwaniketan — the recruitment teams, faculty guidance and the core team.');
   const ref = useRef(null);
   useReveal(ref);
   const cta = getRecruitmentCta();
@@ -111,6 +132,8 @@ const Team = () => {
   }, [loadPeople]);
 
   useLiveRefetch(useCallback(() => loadPeople({ silent: true }), [loadPeople]), LIVE_TOPICS);
+
+  const { current, previous } = splitTenure(teamGroups, site.chapterYear);
 
   return (
     <main id="main" ref={ref}>
@@ -191,12 +214,27 @@ const Team = () => {
         </div>
       </Section>
 
+      {/* Only once an admin adds people under "<team> 2026-27" — never an empty or invented section. */}
+      {current.length > 0 && (
+        <Section labelledBy="current-tenure-title">
+          <SectionHeader
+            id="current-tenure-title"
+            overline="Current tenure"
+            title={`The ${site.chapterYear} team`}
+            lede="The students leading the chapter this year."
+          />
+          <div className="mt-10 space-y-3">
+            <TeamGroups groups={current} />
+          </div>
+        </Section>
+      )}
+
       <Section labelledBy="tenure-title">
         <SectionHeader
           id="tenure-title"
           overline="Previous tenure"
-          title="Core team 2025-26"
-          lede="The team that led the chapter through the Cloud Study Jams, Nirmaan and the 2025-26 workshops."
+          title={`Core team ${site.previousChapterYear}`}
+          lede={`The team that led the chapter through the Cloud Study Jams, Nirmaan and the ${site.previousChapterYear} workshops.`}
         />
         <div className="mt-10 space-y-3">
           {isLoadingTeams ? (
@@ -204,31 +242,12 @@ const Team = () => {
               <span className="inline-block size-5 rounded-full border-2 border-line-strong border-t-primary animate-spin mb-2" />
               <p>Loading core team members...</p>
             </div>
-          ) : teamGroups.length === 0 ? (
+          ) : previous.length === 0 ? (
             <div className="py-12 text-center text-ink-2 text-sm border border-dashed border-line-strong rounded-card bg-surface">
               <p>No team members found.</p>
             </div>
           ) : (
-            teamGroups.map((group, i) => (
-              <details key={group.heading} data-reveal open={i === 0} className="group rounded-card border border-line bg-surface open:shadow-rest">
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 sm:px-6 [&::-webkit-details-marker]:hidden">
-                  <span className="flex items-baseline gap-3">
-                    <span className="text-lg font-semibold text-ink">
-                      {group.heading.replace(/\s*20\d\d-\d\d$/, '').replace(/^CORE TEAM$/, 'Core team')}
-                    </span>
-                    <span className="text-sm text-ink-2">
-                      {group.members.length} {group.members.length === 1 ? 'person' : 'people'}
-                    </span>
-                  </span>
-                  <Icon name="chevron-down" className="size-5 shrink-0 text-ink-2 transition-transform duration-[var(--dur-base)] group-open:rotate-180" />
-                </summary>
-                <ul className="grid gap-3 px-5 pb-5 sm:grid-cols-2 sm:px-6 sm:pb-6 lg:grid-cols-3">
-                  {group.members.map((member) => (
-                    <Person key={member._id || member.name} member={member} />
-                  ))}
-                </ul>
-              </details>
-            ))
+            <TeamGroups groups={previous} />
           )}
         </div>
       </Section>

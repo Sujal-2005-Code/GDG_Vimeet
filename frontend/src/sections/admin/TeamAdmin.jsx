@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
 import { getAdminTeams, createTeamMember, updateTeamMember, deleteTeamMember } from '../../services/adminTeams';
+import { recruitmentTeams } from '../../data/recruitment';
+import { site } from '../../data/site';
+
+// Team groups (see lib/teams.js for how the public pages tell the tenures apart): the
+// current year is the core team plus the official recruitment teams under their plain
+// names; the previous year is its core team and the old Web-Dev team.
+const CURRENT_TEAM_NAMES = [`CORE TEAM ${site.chapterYear}`, ...recruitmentTeams.map((t) => t.name)];
+const PREVIOUS_TEAM_NAMES = [`CORE TEAM ${site.previousChapterYear}`, 'Web-Dev Team'];
 
 const TeamAdmin = () => {
   const [members, setMembers] = useState([]);
@@ -48,7 +56,7 @@ const TeamAdmin = () => {
   const openAddModal = () => {
     setEditingId(null);
     setFormData({
-      teamName: 'CORE TEAM 2025-26', // default value
+      teamName: `CORE TEAM ${site.chapterYear}`, // default value
       name: '',
       role: 'Member',
       orderIndex: 0,
@@ -227,13 +235,20 @@ const TeamAdmin = () => {
                   <label className="block text-sm font-medium text-ink mb-1">Team Name</label>
                   <select required value={formData.teamName} onChange={e => setFormData({...formData, teamName: e.target.value})} className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink">
                     <option value="" disabled>Select a team</option>
-                    <option value="CORE TEAM 2025-26">CORE TEAM 2025-26</option>
-                    <option value="Web-Dev Team">Web-Dev Team</option>
-                    <option value="Technical Team">Technical Team</option>
-                    <option value="Graphics & Design Team">Graphics & Design Team</option>
-                    <option value="Content & Social Media Team">Content & Social Media Team</option>
-                    <option value="PR & Outreach Team">PR & Outreach Team</option>
-                    <option value="Event Management Team">Event Management Team</option>
+                    {/* A member saved under some older name stays selectable instead of silently changing on edit. */}
+                    {formData.teamName && ![...CURRENT_TEAM_NAMES, ...PREVIOUS_TEAM_NAMES].includes(formData.teamName) && (
+                      <option value={formData.teamName}>{formData.teamName}</option>
+                    )}
+                    <optgroup label={`${site.chapterYear} (current)`}>
+                      {CURRENT_TEAM_NAMES.map((name) => (
+                        <option key={name} value={name}>{name}</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label={`${site.previousChapterYear} (previous)`}>
+                      {PREVIOUS_TEAM_NAMES.map((name) => (
+                        <option key={name} value={name}>{name}</option>
+                      ))}
+                    </optgroup>
                   </select>
                 </div>
                 <div>

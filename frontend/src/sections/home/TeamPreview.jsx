@@ -5,6 +5,8 @@ import Button from '../../components/ui/Button';
 import SectionHeader from '../../components/ui/SectionHeader';
 import useLiveRefetch from '../../hooks/useLiveRefetch';
 import { sameData } from '../../lib/liveContent';
+import { splitTenure } from '../../lib/teams';
+import { site } from '../../data/site';
 import { getPublicTeams } from '../../services/adminTeams';
 
 // Changes an admin can make that this section shows (see lib/liveContent.js).
@@ -12,15 +14,21 @@ const LIVE_TOPICS = ['team'];
 
 const TeamPreview = () => {
   const [leads, setLeads] = useState([]);
+  const [isCurrent, setIsCurrent] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   // Loads the members flagged for the home page. Called on mount, and again
   // (silently) whenever an admin saves a change in another tab or this tab is
-  // brought back to the front.
+  // brought back to the front. Current-tenure people win as soon as any are
+  // flagged; until then the previous tenure is shown, labelled as such.
   const loadLeads = useCallback(({ silent = false } = {}) => {
     return getPublicTeams()
       .then((data) => {
-        const homepageMembers = data.flatMap((group) => group.members).filter((m) => m.showOnHomepage);
+        const { current, previous } = splitTenure(data, site.chapterYear);
+        const flagged = (groups) => groups.flatMap((group) => group.members).filter((m) => m.showOnHomepage);
+        const currentLeads = flagged(current);
+        const homepageMembers = currentLeads.length > 0 ? currentLeads : flagged(previous);
+        setIsCurrent(currentLeads.length > 0);
         setLeads((prev) => (sameData(prev, homepageMembers) ? prev : homepageMembers));
       })
       .catch((err) => {
@@ -40,9 +48,9 @@ const TeamPreview = () => {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <SectionHeader
           id="team-title"
-          overline="Team · 2025-26"
+          overline={`Team · ${isCurrent ? site.chapterYear : site.previousChapterYear}`}
           title="The people behind it"
-          lede="The students who led the chapter in 2025-26."
+          lede={isCurrent ? 'The students leading the chapter this year.' : `The students who led the chapter in ${site.previousChapterYear}.`}
         />
         <div data-reveal>
           <Button to="/team" variant="secondary" icon="arrow-right">

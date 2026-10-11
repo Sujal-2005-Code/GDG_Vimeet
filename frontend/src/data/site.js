@@ -7,6 +7,10 @@ export const site = {
   fullName: 'Google Developer Groups on Campus — ViMEET',
   tagline: 'Build. Create. Connect. Go Beyond.',
   chapterYear: '2026-27',
+  // The tenure before it. The official recruitment teams (and any group named with the
+  // current year, e.g. "CORE TEAM 2026-27") show as the current tenure; every other
+  // team group shows as previous (see lib/teams.js).
+  previousChapterYear: '2025-26',
   email: 'gdgvimeet@gmail.com',
 
   // Recruitment intake switch. Set to true to reopen the /join form (and
