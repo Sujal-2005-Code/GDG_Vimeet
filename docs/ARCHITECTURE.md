@@ -90,6 +90,10 @@ Tailwind CSS 4 with tokens declared once in `frontend/src/index.css` (`@theme`):
 - **Team and faculty come from the API**, not from files: `services/adminTeams.js` (`getPublicTeams`) and `services/adminFaculty.js` (`getPublicFaculty`), managed in the admin dashboard. `data/team.js` is the older static roster and is **not imported anywhere on `main`** (kept as reference for `backend/scripts/seed-teams.js`).
 - **`frontend/src/services/*`** are the only modules that call `fetch`. They use relative `/api/...` paths (`VITE_API_BASE_URL` can override).
 
+## Live content updates
+
+Team and faculty pages do not need a manual refresh after an admin edits them. After a successful create/update/delete, `services/adminTeams.js` and `services/adminFaculty.js` call `notifyContentChanged('team' | 'faculty')` (`lib/liveContent.js`), a one-line `BroadcastChannel` message that reaches the other open tabs of the same browser profile. Pages that show that data (`sections/Team.jsx`, `sections/home/TeamPreview.jsx`) subscribe with `useLiveRefetch(refetch, topics)` (`hooks/useLiveRefetch.js`), which also refetches when the tab regains focus or becomes visible. Refetches are silent (no loading flash) and skip the re-render when the data is unchanged. There is deliberately no polling: an idle page costs the backend nothing, and a visitor on another device sees the change the next time a page loads or the tab is focused. A server push (SSE/WebSocket) would only be worth adding if visitors must see edits instantly while a page sits open.
+
 ## Assets
 
 `frontend/public/` is served as-is: `events/<slug>/<n>.webp` (+ `-480`/`-960` variants), `images/` (logo symbol, SVGs), `fonts/` (self-hosted Inter and JetBrains Mono), `vimi/pfp.png` (chat avatar). Event photos are rendered through `components/ui/Photo.jsx`, which builds a `srcset`. Full detail in [ASSETS](ASSETS.md).

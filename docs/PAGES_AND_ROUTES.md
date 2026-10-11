@@ -46,7 +46,7 @@ There is **no public `/query` route** — see [Questions](#questions-the-query-f
 
 ## `/team`
 
-Recruitment teams (five), faculty guidance and the core-team groups. **Team and faculty are loaded from the API** (`getPublicTeams`, `getPublicFaculty`) so the admin dashboard controls them. Each person shows an avatar (or photo), role and labelled social links. Data dependency: backend must be reachable; failures are logged and an empty state is shown.
+Recruitment teams (five), faculty guidance and the core-team groups. **Team and faculty are loaded from the API** (`getPublicTeams`, `getPublicFaculty`) so the admin dashboard controls them. Each person shows an avatar (or photo), role and labelled social links. Data dependency: backend must be reachable; failures are logged and an empty state is shown. **Live updates:** the page (and the home page's "The people behind it") refetches silently when an admin saves a team or faculty change in another tab of the same browser (`lib/liveContent.js`, a `BroadcastChannel` signal sent by `services/adminTeams.js` / `adminFaculty.js`) and whenever the tab is brought back to the front (`hooks/useLiveRefetch.js`). There is no polling. Other visitors always get fresh data when a page loads.
 
 ## `/contact`
 

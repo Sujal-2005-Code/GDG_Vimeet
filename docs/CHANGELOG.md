@@ -45,6 +45,10 @@ Scope: make the home page explain itself to first-time visitors, remove accident
 - **GDG GitHub link removed** (the chapter has no GitHub): `site.social.github`, the footer/Contact/closed-applications buttons that read it, the chatbot FAQ entry that said "Yes — github.com/gdgvimeet" (now says there is none and points to Instagram/LinkedIn), and its synced-fact check in `backend/scripts/check-faq.js`. Individual team members' own GitHub links are unaffected.
 - **Map and contact form load automatically** (`components/ui/EmbedFrame.jsx` replaces the click-to-load component, now deleted): native lazy loading starts them as the visitor nears them, a placeholder with an "open in a new tab" link covers loading/blocked cases, the form gets a proper height and fallback link, and the map gets a "Get directions" link. Trade-off: Google now receives requests (and may set cookies) when the Contact page is opened, not only on a click.
 
+### Live updates for team and faculty content
+
+Pages open in another window no longer need a manual refresh after an admin saves a change: `lib/liveContent.js` (BroadcastChannel signal), `hooks/useLiveRefetch.js`, and the wiring in `services/adminTeams.js`, `services/adminFaculty.js`, `sections/Team.jsx` and `sections/home/TeamPreview.jsx`. Verified with two browser windows on a production build (API mocked): the signal updates the open page with one extra fetch and no reload, a tab regaining focus refetches, an unrelated topic does not.
+
 ### Documentation
 
 New: `docs/README.md`, `ARCHITECTURE.md`, `PAGES_AND_ROUTES.md`, `DESIGN_SYSTEM.md`, `ASSETS.md`, `RESPONSIVE_DESIGN.md`, `API_AND_INTEGRATIONS.md`, `DEVELOPMENT_SETUP.md`, `TESTING_AND_PERFORMANCE.md`, `CHANGELOG.md`. The older stage notes under `docs/redesign/` are kept as history.
