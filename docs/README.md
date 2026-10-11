@@ -45,6 +45,7 @@ docs/                this documentation (+ redesign/ history and screenshots/)
 | [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) | Install, run, build, lint, test, troubleshooting |
 | [TESTING_AND_PERFORMANCE.md](TESTING_AND_PERFORMANCE.md) | What was tested, measured results, open issues |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in the content / density / mobile / documentation pass |
+| [CONSOLE_DIAGNOSTICS.md](CONSOLE_DIAGNOSTICS.md) | What the red/yellow DevTools messages mean and which ones are ours |
 | [redesign/](redesign/) | Historical notes from the original redesign stages (some superseded — each says so) |
 
 The repository-root [`README.md`](../README.md) is the short public overview; these documents go deeper.
