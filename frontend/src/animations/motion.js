@@ -2,20 +2,23 @@
  * Motion policy — no GSAP import, safe to use anywhere (including hooks that
  * must not pull animation code into a chunk).
  *
- * Three tiers decide how much motion a visitor gets. The same story runs in
- * every tier; only fidelity changes:
+ * Four tiers decide how much motion a visitor gets:
  *
  *   full   desktop-class: ≥1024px wide, mouse-like pointer, motion allowed
  *          → scroll-scrubbed journey, smoother scrub
- *   lite   phones/tablets/touch, motion allowed
- *          → the same journey, smaller mark, shorter chapters
- *   static prefers-reduced-motion
- *          → no timelines; the upright mark and plain content with a
- *            one-time opacity/scale fade as each chapter appears
+ *   lite   tablets and touch laptops (≥768px), motion allowed
+ *          → the same journey, shorter chapters, a slightly smaller mark
+ *   flow   phones (<768px), motion allowed
+ *          → no pinned frames, no timelines: the story is ordinary flowing
+ *            content (a short explanation and a photo per chapter) whose
+ *            blocks fade in once as they scroll into view
+ *   static prefers-reduced-motion (any width)
+ *          → no timelines; the same flowing content, shown without motion
  */
 
 export const MQ = {
   reduce: '(prefers-reduced-motion: reduce)',
+  compact: '(max-width: 767px)',
   wide: '(min-width: 1024px)',
   finePointer: '(hover: hover) and (pointer: fine)',
 };
@@ -36,6 +39,7 @@ export const prefersReducedMotion = () => matches(MQ.reduce);
 export const getMotionTier = () => {
   if (typeof window === 'undefined') return 'static';
   if (matches(MQ.reduce)) return 'static';
+  if (matches(MQ.compact)) return 'flow';
   if (matches(MQ.wide) && matches(MQ.finePointer)) return 'full';
   return 'lite';
 };

@@ -41,21 +41,21 @@ export const chapters = [
     from: 'hero',
     to: 'story',
   },
-  { id: 'tier1', from: 'story', to: 'story', pinned: 70 }, // TIER 1 / 3 YEARS STRONG
-  { id: 'cloud', from: 'story', to: 'story', pinned: 50 }, // Google Cloud
-  { id: 'jams', from: 'story', to: 'story', pinned: 60 }, // Cloud Study Jams
-  { id: 'm1', from: 'story', to: 'story', pinned: 45 }, // 245+ Participants
-  { id: 'm2', from: 'story', to: 'story', pinned: 45 }, // 107 Completed Milestones
-  { id: 'm3', from: 'story', to: 'story', pinned: 45 }, // 20+ Cloud Labs & Courses
-  { id: 'achieve', from: 'story', to: 'story', pinned: 60 }, // 4TH COLLEGE TO COMPLETE THE JAMS
+  { id: 'tier1', from: 'story', to: 'story', pinned: 80 }, // TIER 1 / 3 YEARS STRONG
+  { id: 'cloud', from: 'story', to: 'story', pinned: 55 }, // Google Cloud
+  { id: 'jams', from: 'story', to: 'story', pinned: 85 }, // Cloud Study Jams
+  { id: 'm1', from: 'story', to: 'story', pinned: 50 }, // 245+ Participants
+  { id: 'm2', from: 'story', to: 'story', pinned: 50 }, // 107 Completed Milestones
+  { id: 'm3', from: 'story', to: 'story', pinned: 50 }, // 20+ Cloud Labs & Courses
+  { id: 'achieve', from: 'story', to: 'story', pinned: 70 }, // 4TH COLLEGE TO COMPLETE THE JAMS
   {
     id: 'community',
     from: 'story',
     to: 'community',
     pinned: 100, // real event photography
-    // Fade the whole stage out over the last stretch, before the first solid
-    // section below covers it.
-    stageFadeAt: 0.82,
+    // The last chapter leaves with the page: its words and the stage's photos
+    // scroll off together as the next section rises (see engine.js).
+    exitWithPage: true,
   },
 ];
 

@@ -11,7 +11,7 @@
  * Only transform + opacity are animated (compositor-only). No blur, no
  * animated filters, no animated shadows.
  *
- * Tiers (animations/motion.js): `static` builds no timelines at all.
+ * Tiers (animations/motion.js): `static` and `flow` build no timelines at all.
  */
 import { gsap } from '../animations/gsap';
 import { clamp } from '../animations/motion';
@@ -106,6 +106,8 @@ const measure = (root) => {
 export const buildStory = ({ root, tier }) => {
   const stage = root.querySelector('[data-story-stage]');
   if (!stage) return { destroy() {} };
+  // Phones: the stage is not shown and the story is plain content — nothing to build.
+  if (tier === 'flow') return { destroy() {} };
 
   const view = measure(root);
   const S = view.box; // size of the mark's box in px (see measure)
@@ -139,9 +141,9 @@ export const buildStory = ({ root, tier }) => {
     });
     stage.dataset.ready = 'true';
 
-    // Static tier (prefers-reduced-motion): the composition, nothing moving.
-    // (The story sections render as plain content — see story.css.)
-    if (tier === 'static') return;
+    // Static tier (prefers-reduced-motion) and flow tier (phones): nothing is
+    // scroll-driven. (The story sections render as plain content — see story.css.)
+    if (tier === 'static' || tier === 'flow') return;
 
     // The anchor and the logo get their own compositor layers up-front, so the
     // logo (and its SVG shadow) is rasterised ONCE and then only moved and
@@ -204,11 +206,13 @@ export const buildStory = ({ root, tier }) => {
         // which changes on phones whenever the URL bar collapses.
         const pin = section.querySelector('.story-pin');
         const end = pin ? top + section.offsetHeight - pin.offsetHeight : top + section.offsetHeight;
-        return { ch, section, a: top, b: Math.max(end, top + 1) };
+        // exitWithPage: the pinned layer's own height is the distance it then takes to
+        // scroll off; the stage is carried away over that same distance (below).
+        return { ch, section, a: top, b: Math.max(end, top + 1), exit: ch.exitWithPage ? (pin?.offsetHeight ?? 0) : 0 };
       })
       .filter(Boolean);
     if (geo.length) {
-      const journeyEnd = Math.max(...geo.map((g) => g.b));
+      const journeyEnd = Math.max(...geo.map((g) => g.b + g.exit));
 
       // Counters per chapter: show 0 until their moment, then count once.
       const counters = geo.flatMap(({ ch, section, a, b }) =>
@@ -267,7 +271,7 @@ export const buildStory = ({ root, tier }) => {
         },
       });
 
-      geo.forEach(({ ch, section, a, b }) => {
+      geo.forEach(({ ch, section, a, b, exit }) => {
         const len = b - a;
         const at = (frac) => a + frac * len; // chapter fraction → master-timeline time
         const d = (frac) => Math.max(frac * len, 0.001); // chapter fraction → duration
@@ -300,7 +304,10 @@ export const buildStory = ({ root, tier }) => {
         const copy = section.querySelector('[data-story-copy="track"]');
         if (copy) {
           master.fromTo(copy, { opacity: 0 }, { opacity: 1, ease: 'power1.out', duration: d(COPY_IN), immediateRender: false }, at(0));
-          master.to(copy, { opacity: 0, ease: 'power1.in', duration: d(COPY_OUT) }, at(1 - COPY_OUT));
+          // A chapter that exits with the page keeps its words: they leave with the layer.
+          if (!ch.exitWithPage) {
+            master.to(copy, { opacity: 0, ease: 'power1.in', duration: d(COPY_OUT) }, at(1 - COPY_OUT));
+          }
         }
         section.querySelectorAll('[data-at]').forEach((el) => {
           master.fromTo(
@@ -311,13 +318,17 @@ export const buildStory = ({ root, tier }) => {
           );
         });
 
-        // Hand over to the next block: fade (and un-render) the stage.
-        if (ch.stageFadeAt != null) {
+        // Hand over to the next block. The pinned layer (with the chapter's words)
+        // scrolls off the top over `exit` px once the chapter ends; the fixed stage
+        // is carried up by the same amount, so photos and words leave together like
+        // ordinary page content and the next section rises right behind them — no
+        // empty screen in between.
+        if (exit) {
           master.fromTo(
             stage,
-            { autoAlpha: 1 },
-            { autoAlpha: 0, ease: 'power1.in', duration: d(1 - ch.stageFadeAt), immediateRender: false },
-            at(ch.stageFadeAt)
+            { y: 0 },
+            { y: -exit, ease: 'none', duration: exit, immediateRender: false },
+            b
           );
         }
       });

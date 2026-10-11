@@ -24,7 +24,7 @@ const Hero = () => {
     <section
       data-story-chapter="hero"
       aria-labelledby="hero-title"
-      className="relative z-10 flex min-h-[100svh] flex-col pt-[var(--nav-h)]"
+      className="relative z-10 flex min-h-[88svh] flex-col pt-[var(--nav-h)] md:min-h-[100svh]"
     >
       <Container className="grid flex-1 items-center gap-6 pb-10 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-10 md:pb-16">
         <div data-story-copy="hero" className="max-w-[40rem] py-4 md:py-0">

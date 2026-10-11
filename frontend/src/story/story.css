@@ -135,25 +135,30 @@
   opacity: 0;
 }
 
-/* Reduced motion: the story is just content. */
-.story-root[data-tier='static'] .story-track {
+/* Reduced motion (static) and phones (flow): the story is just content —
+   chapters flow one after another, each a compact block, no pinned frames. */
+.story-root[data-tier='static'] .story-track,
+.story-root[data-tier='flow'] .story-track {
   height: auto !important;
   margin-top: 0 !important;
 }
 
-.story-root[data-tier='static'] .story-pin {
+.story-root[data-tier='static'] .story-pin,
+.story-root[data-tier='flow'] .story-pin {
   position: static;
   height: auto;
-  padding-block: 3.5rem;
+  padding-block: 2.5rem;
 }
 
-/* Static tier: nothing animates, so don't reserve the visual's column. */
-.story-root[data-tier='static'] .story-slot-space {
+/* Nothing is pinned, so don't reserve the visual's column. */
+.story-root[data-tier='static'] .story-slot-space,
+.story-root[data-tier='flow'] .story-slot-space {
   display: none;
 }
 
-.story-root[data-tier='static'] .story-pin {
-  padding-block: 2.5rem;
+/* Phones: a hairline between consecutive chapters keeps the flow readable. */
+.story-root[data-tier='flow'] .story-track + .story-track {
+  border-top: 1px solid var(--color-line);
 }
 
 /* Reduced motion: nothing is scroll-driven. Each chapter's words simply fade
@@ -168,7 +173,26 @@
     transform 0.5s ease;
 }
 
-.story-root[data-tier='static'] [data-reveal='ready'][data-in-view='true'] [data-story-copy='track'] {
+/* Phones: the same fade, with the site's usual short rise instead of a scale. */
+.story-root[data-tier='flow'] [data-reveal='ready'] [data-story-copy='track'] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--dur-slow) var(--ease-standard),
+    transform var(--dur-slow) var(--ease-standard);
+}
+
+.story-root[data-tier='static'] [data-reveal='ready'][data-in-view='true'] [data-story-copy='track'],
+.story-root[data-tier='flow'] [data-reveal='ready'][data-in-view='true'] [data-story-copy='track'] {
   opacity: 1;
   transform: none;
+}
+
+/* Pinned frames: on short desktop windows there is no room for a photo under
+   the words, so it is dropped there (the words and the stage stay). */
+@media (min-width: 768px) and (max-height: 700px) {
+  .story-root[data-tier='full'] .story-pin-photo,
+  .story-root[data-tier='lite'] .story-pin-photo {
+    display: none;
+  }
 }
