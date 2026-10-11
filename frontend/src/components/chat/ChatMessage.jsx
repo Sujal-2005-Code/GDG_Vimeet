@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { site } from '../../data/site';
 import Icon from '../ui/Icon';
 
+// The backend rejects questions shorter than this (backend/utils/validateQuery.js).
+const MIN_QUESTION_CHARS = 3;
+
 const SendToTeamBox = ({ defaultQuestion, source, onSendToTeam, submitted }) => {
   const [question, setQuestion] = useState(defaultQuestion || '');
 
@@ -26,7 +29,7 @@ const SendToTeamBox = ({ defaultQuestion, source, onSendToTeam, submitted }) => 
         maxLength={500}
         value={question}
         onChange={(e) => setQuestion(e.target.value)}
-        className="w-full resize-none rounded-field border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+        className="w-full resize-none rounded-field border border-line-strong bg-surface px-3 py-2 text-base text-ink focus:border-primary sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
       />
       {submitted === 'error' && (
         <p role="alert" className="text-xs text-danger">Couldn't send that right now. Please try again later.</p>
@@ -34,7 +37,7 @@ const SendToTeamBox = ({ defaultQuestion, source, onSendToTeam, submitted }) => 
       <button
         type="button"
         onClick={() => onSendToTeam(question.trim(), source)}
-        disabled={submitted === 'sending' || question.trim().length === 0}
+        disabled={submitted === 'sending' || question.trim().length < MIN_QUESTION_CHARS}
         className="min-h-11 self-start rounded-full bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-40"
       >
         {submitted === 'sending' ? 'Sending…' : 'Send question'}
