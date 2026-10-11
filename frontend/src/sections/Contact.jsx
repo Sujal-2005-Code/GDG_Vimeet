@@ -3,14 +3,21 @@ import useReveal from '../animations/reveal';
 import Container from '../components/layout/Container';
 import PageHeader from '../components/layout/PageHeader';
 import { Chip } from '../components/ui/Chip';
-import ClickToLoad from '../components/ui/ClickToLoad';
+import EmbedFrame from '../components/ui/EmbedFrame';
 import Icon from '../components/ui/Icon';
 import SocialIcon from '../components/ui/SocialIcon';
+import TextLink from '../components/ui/TextLink';
 import { site } from '../data/site';
 import usePageMeta from '../hooks/usePageMeta';
 import { chapterSocials } from '../lib/social';
 
 const REASONS = ['General questions', 'Collaborations', 'Workshops & talks', 'Community', 'Partnerships', 'Recruitment'];
+
+// Plain Google Maps links for the campus (no API key): the place on the map, and directions to it.
+const placeQuery = encodeURIComponent(site.institute.name);
+const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${placeQuery}`;
+const DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${placeQuery}`;
+const FORM_URL = site.contactFormUrl.replace('?embedded=true', '');
 
 const Contact = () => {
   usePageMeta('Contact', 'Get in touch with GDG On Campus Vishwaniketan — email, socials, our campus address and a contact form.');
@@ -86,39 +93,49 @@ const Contact = () => {
                 </span>
               ))}
             </address>
-            <div className="mt-5 aspect-[16/10] overflow-hidden rounded-card border border-line bg-surface-2">
-              <ClickToLoad
-                title="The map"
-                src={site.institute.mapEmbedUrl}
-                label="Load map"
-                openHref={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.institute.name)}`}
-                openLabel="Open in Google Maps"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
-            </div>
+            <EmbedFrame
+              title="the campus map"
+              src={site.institute.mapEmbedUrl}
+              openHref={MAP_URL}
+              openLabel="Open in Google Maps"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="mt-5 aspect-[16/10] overflow-hidden rounded-card border border-line bg-surface-2"
+            />
+            <TextLink to={DIRECTIONS_URL} icon="external" className="mt-2">
+              Get directions
+            </TextLink>
           </div>
         </section>
 
-        {/* Contact form (existing Google Form, loaded only near the viewport) */}
+        {/* Contact form: the chapter's Google Form, embedded and loaded automatically as it nears the viewport. */}
         <section aria-labelledby="form-title" data-reveal className="flex flex-col overflow-hidden rounded-media border border-line bg-surface lg:col-span-7">
           <div className="border-b border-line p-6 sm:p-8">
             <h2 id="form-title" className="text-h3 text-ink">
               Send us a message
             </h2>
-            <p className="mt-2 text-ink-2">Prefer email? Write to us at {site.email}.</p>
+            <p className="mt-2 text-ink-2">
+              Fill in the form below, or write to us at{' '}
+              <a href={`mailto:${site.email}`} className="font-medium text-primary-strong hover:underline">
+                {site.email}
+              </a>
+              .
+            </p>
           </div>
-          <div className="min-h-[640px] flex-1">
-            <ClickToLoad
-              title="The contact form"
-              src={site.contactFormUrl}
-              label="Load the contact form"
-              openHref={site.contactFormUrl.replace('?embedded=true', '')}
-              openLabel="Open it on Google Forms"
-              iframeClassName="min-h-[640px]"
-            />
-          </div>
+          <EmbedFrame
+            title="the contact form"
+            src={site.contactFormUrl}
+            openHref={FORM_URL}
+            openLabel="Open it on Google Forms"
+            className="h-[720px] sm:h-[780px]"
+          />
+          <p className="border-t border-line px-6 py-3 text-sm text-ink-2 sm:px-8">
+            The form is provided by Google Forms.{' '}
+            <a href={FORM_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-primary-strong hover:underline">
+              Open it in a new tab<span className="sr-only"> (opens in a new tab)</span>
+            </a>{' '}
+            if it does not show here.
+          </p>
         </section>
       </Container>
     </main>
