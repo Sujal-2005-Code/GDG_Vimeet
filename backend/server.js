@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
+const helmet = require('helmet');
 const mongoose = require('mongoose');
 
 const Application = require('./models/Application');
@@ -45,6 +46,11 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '')
   .filter(Boolean);
 
 // Middleware
+// Standard security headers (nosniff, no X-Powered-By, frame/referrer rules…).
+// HSTS is left to the Vercel edge that terminates TLS for the public domain, and
+// the cross-origin resource policy stays permissive so the CORS setup below is
+// the single place that decides which origins may call the API.
+app.use(helmet({ hsts: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors(
   allowedOrigins.length
     ? {
