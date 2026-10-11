@@ -29,8 +29,13 @@ const TeamAdmin = () => {
       const data = await getAdminTeams();
       setMembers(data);
     } catch (err) {
-      console.error(err);
-      setError('Could not load team members.');
+      if (err.status === 401 || err.status === 403) {
+        // Expected when the admin session lapses mid-use — tell the admin, don't log it as an app error.
+        setError('Your admin session has expired. Please sign in again.');
+      } else {
+        console.error(err);
+        setError('Could not load team members.');
+      }
     } finally {
       setIsLoading(false);
     }

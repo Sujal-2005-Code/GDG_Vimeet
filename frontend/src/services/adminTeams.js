@@ -4,7 +4,11 @@ export const getAdminTeams = async () => {
   const response = await fetch(`${API_BASE_URL}/api/admin/teams`, {
     credentials: 'include',
   });
-  if (!response.ok) throw new Error('Failed to fetch team members');
+  if (!response.ok) {
+    const error = new Error('Failed to fetch team members');
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 };
 

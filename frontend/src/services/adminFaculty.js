@@ -4,7 +4,11 @@ export const getAdminFaculty = async () => {
   const response = await fetch(`${API_BASE_URL}/api/admin/faculty`, {
     credentials: 'include',
   });
-  if (!response.ok) throw new Error('Failed to fetch faculty members');
+  if (!response.ok) {
+    const error = new Error('Failed to fetch faculty members');
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 };
 
