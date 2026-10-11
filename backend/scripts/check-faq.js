@@ -27,7 +27,6 @@ const SYNCED_FACTS = [
   { value: 'gdgvimeet@gmail.com', file: 'data/site.js' },
   { value: 'instagram.com/gdgvimeet', file: 'data/site.js' },
   { value: 'linkedin.com/company/gdgvimeet', file: 'data/site.js' },
-  { value: 'github.com/gdgvimeet', file: 'data/site.js' },
   { value: 'Google Cloud Study Jams Campaign', file: 'data/events.js' },
   { value: 'Git & GitHub Workshop', file: 'data/events.js' },
   { value: 'Nirmaan', file: 'data/events.js' },

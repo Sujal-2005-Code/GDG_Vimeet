@@ -15,5 +15,4 @@ export const socialKind = (labelOrHref = '') => {
 export const chapterSocials = [
   { kind: 'instagram', label: 'Instagram', href: site.social.instagram },
   { kind: 'linkedin', label: 'LinkedIn', href: site.social.linkedin },
-  { kind: 'github', label: 'GitHub', href: site.social.github },
 ].filter((s) => s.href);

@@ -86,7 +86,6 @@ export const site = {
   social: {
     instagram: 'https://www.instagram.com/gdgvimeet/',
     linkedin: 'https://www.linkedin.com/company/gdgvimeet/',
-    github: 'https://github.com/gdgvimeet',
   },
 
   // Google Form used on the Contact page. Placeholder — replace with the

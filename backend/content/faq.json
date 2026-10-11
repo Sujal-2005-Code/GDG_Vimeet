@@ -289,12 +289,15 @@
     "category": "contact-and-social",
     "question": "Does GDG ViMEET have a GitHub?",
     "variations": ["Where is your code?", "What's your GitHub organisation?"],
-    "answer": "Yes — https://github.com/gdgvimeet, linked from the site footer and Contact page.",
+    "answer": "Not at the moment — the chapter does not have a GitHub organisation. You can follow it on Instagram (@gdgvimeet) and LinkedIn instead; both are linked from the site footer and the Contact page.",
     "tags": ["contact", "github", "social"],
-    "links": [{ "label": "GitHub", "href": "https://github.com/gdgvimeet" }],
-    "sources": ["frontend/src/data/site.js#social.github"],
+    "links": [
+      { "label": "Instagram", "href": "https://www.instagram.com/gdgvimeet/" },
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/company/gdgvimeet/" }
+    ],
+    "sources": ["frontend/src/data/site.js#social.instagram", "frontend/src/data/site.js#social.linkedin"],
     "status": "confirmed",
-    "lastReviewed": "2026-09-16",
+    "lastReviewed": "2026-10-11",
     "featured": false
   },
   {
