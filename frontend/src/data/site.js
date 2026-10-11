@@ -104,7 +104,7 @@ export const site = {
   // hardcoding a name, so renaming the assistant later is a one-line change.
   chatbot: {
     name: 'Vimi',
-    avatar: '/vimi/pfp.png',
+    avatar: '/vimi/pfp-96.webp',
   },
 };
 

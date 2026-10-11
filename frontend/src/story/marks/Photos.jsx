@@ -9,6 +9,8 @@
  * described in the Events gallery.
  */
 
+import Photo from '../../components/ui/Photo';
+
 // Decode each photo as soon as it has loaded (a screen before it is needed),
 // so decoding never lands on the frame where it flies in.
 const predecode = (img) => {
@@ -18,7 +20,8 @@ const predecode = (img) => {
 const Photos = ({ srcs = [], on = false }) =>
   srcs.map((src, i) => (
     <div key={src} data-entity={`photo-${i + 1}`} className="story-entity story-photo">
-      {on && <img ref={predecode} src={src} alt="" decoding="async" draggable="false" />}
+      {/* A card is ~17rem wide: let the browser pick the 480/960px copy, not the 1600px original. */}
+      {on && <Photo ref={predecode} src={src} alt="" sizes="17rem" loading="eager" />}
     </div>
   ));
 

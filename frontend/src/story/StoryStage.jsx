@@ -16,12 +16,16 @@ import './story.css';
  */
 const StoryStage = ({ tier }) => {
   const { kind, src } = site.hero.visual;
-  const photos = studyJams.photos.slice(0, tier === 'full' ? 4 : 3);
+  // The stage (and so its photos) exists only in the pinned presentation; on
+  // phones and with reduced motion the photos are inline in ScrollStory instead.
+  const hasStage = tier === 'full' || tier === 'lite';
+  const photos = hasStage ? studyJams.photos.slice(0, tier === 'full' ? 4 : 3) : [];
 
   // Fetch the event photos only once the visitor is within ~one screen of
   // the part of the page that uses them.
   const [photosOn, setPhotosOn] = useState(false);
   useEffect(() => {
+    if (!hasStage) return undefined;
     const target = document.querySelector('[data-story-chapter="achieve"]');
     if (!target || typeof IntersectionObserver === 'undefined') {
       setPhotosOn(true);
@@ -38,7 +42,7 @@ const StoryStage = ({ tier }) => {
     );
     observer.observe(target);
     return () => observer.disconnect();
-  }, []);
+  }, [hasStage]);
 
   const asImage = kind === 'image';
 

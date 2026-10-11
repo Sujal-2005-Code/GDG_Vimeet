@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import useMotionTier from '../hooks/useMotionTier';
-import { buildStory } from './engine';
-import StoryDebug from './StoryDebug';
 import StoryStage from './StoryStage';
+
+// Neither of these is needed to paint the hero, and both pull in GSAP + ScrollTrigger
+// (~46 kB gzip), so they are loaded on demand instead of ahead of the first render.
+const StoryDebug = lazy(() => import('./StoryDebug'));
 
 /**
  * Wrap the page that hosts the journey. Renders the persistent stage and
@@ -15,10 +17,23 @@ const StoryRoot = ({ children }) => {
   const rootRef = useRef(null);
   const [epoch, setEpoch] = useState(0);
 
-  // Layout effect: measure + place pieces before the first paint (no flash).
-  useLayoutEffect(() => {
-    const story = buildStory({ root: rootRef.current, tier });
-    return () => story.destroy();
+  // Build the timelines once the engine (and GSAP with it) has loaded. It is a
+  // dynamic import so the hero's words are not waiting on animation code:
+  // phones (the `flow` tier) never download it for
+  // the story. Everyone else (including reduced motion, which only needs the
+  // mark placed) gets it right after first paint. Until the engine places the
+  // stage, story.css keeps its pieces hidden, so nothing flashes.
+  useEffect(() => {
+    if (tier === 'flow') return undefined; // phones: the story is plain content, nothing to build
+    let cancelled = false;
+    let story;
+    import('./engine').then(({ buildStory }) => {
+      if (!cancelled) story = buildStory({ root: rootRef.current, tier });
+    });
+    return () => {
+      cancelled = true;
+      story?.destroy();
+    };
   }, [tier, epoch]);
 
   // Rebuild on width change, on a *large* height change (a desktop window
@@ -54,7 +69,11 @@ const StoryRoot = ({ children }) => {
     <div ref={rootRef} className="story-root" data-tier={tier}>
       <StoryStage tier={tier} />
       {children}
-      {debug && <StoryDebug />}
+      {debug && (
+        <Suspense fallback={null}>
+          <StoryDebug />
+        </Suspense>
+      )}
     </div>
   );
 };
