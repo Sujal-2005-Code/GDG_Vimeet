@@ -1,3 +1,5 @@
+import { notifyContentChanged } from '../lib/liveContent';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 export const getAdminFaculty = async () => {
@@ -20,6 +22,7 @@ export const createFacultyMember = async (data) => {
     body: JSON.stringify(data),
   });
   if (!response.ok) throw new Error('Failed to create faculty member');
+  notifyContentChanged('faculty');
   return response.json();
 };
 
@@ -31,6 +34,7 @@ export const updateFacultyMember = async (id, data) => {
     body: JSON.stringify(data),
   });
   if (!response.ok) throw new Error('Failed to update faculty member');
+  notifyContentChanged('faculty');
   return response.json();
 };
 
@@ -40,6 +44,7 @@ export const deleteFacultyMember = async (id) => {
     credentials: 'include',
   });
   if (!response.ok) throw new Error('Failed to delete faculty member');
+  notifyContentChanged('faculty');
   return response.json();
 };
 

@@ -1,3 +1,5 @@
+import { notifyContentChanged } from '../lib/liveContent';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 export const getAdminTeams = async () => {
@@ -20,6 +22,7 @@ export const createTeamMember = async (data) => {
     body: JSON.stringify(data),
   });
   if (!response.ok) throw new Error('Failed to create team member');
+  notifyContentChanged('team');
   return response.json();
 };
 
@@ -31,6 +34,7 @@ export const updateTeamMember = async (id, data) => {
     body: JSON.stringify(data),
   });
   if (!response.ok) throw new Error('Failed to update team member');
+  notifyContentChanged('team');
   return response.json();
 };
 
@@ -40,6 +44,7 @@ export const deleteTeamMember = async (id) => {
     credentials: 'include',
   });
   if (!response.ok) throw new Error('Failed to delete team member');
+  notifyContentChanged('team');
   return response.json();
 };
 

@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import useReveal from '../animations/reveal';
 import PageHeader from '../components/layout/PageHeader';
 import Section from '../components/layout/Section';
@@ -11,9 +11,14 @@ import SocialIcon from '../components/ui/SocialIcon';
 import { getRecruitmentCta, recruitmentTeams } from '../data/recruitment';
 import { site } from '../data/site';
 import { getPublicTeams } from '../services/adminTeams';
+import useLiveRefetch from '../hooks/useLiveRefetch';
 import usePageMeta from '../hooks/usePageMeta';
+import { sameData } from '../lib/liveContent';
 import { socialKind } from '../lib/social';
 import { TEAM_ICON, TONE } from '../lib/teams';
+
+// Changes an admin can make that this page shows (see lib/liveContent.js).
+const LIVE_TOPICS = ['team', 'faculty'];
 
 const TEAM_TONES = [TONE.blue, TONE.red, TONE.yellow, TONE.green, TONE.blue];
 
@@ -84,18 +89,28 @@ const Team = () => {
 
   const [faculty, setFaculty] = useState([]);
 
-  useEffect(() => {
-    Promise.all([
+  // Loads the team and faculty. Called on mount, and again (silently) whenever an
+  // admin saves a change in another tab or this tab is brought back to the front.
+  const loadPeople = useCallback(({ silent = false } = {}) => {
+    return Promise.all([
       getPublicTeams(),
-      import('../services/adminFaculty').then(m => m.getPublicFaculty())
+      import('../services/adminFaculty').then((m) => m.getPublicFaculty()),
     ])
       .then(([teamsData, facultyData]) => {
-        setTeamGroups(teamsData);
-        setFaculty(facultyData);
+        setTeamGroups((prev) => (sameData(prev, teamsData) ? prev : teamsData));
+        setFaculty((prev) => (sameData(prev, facultyData) ? prev : facultyData));
       })
-      .catch((err) => console.error('Failed to load teams/faculty:', err))
+      .catch((err) => {
+        if (!silent) console.error('Failed to load teams/faculty:', err);
+      })
       .finally(() => setIsLoadingTeams(false));
   }, []);
+
+  useEffect(() => {
+    loadPeople();
+  }, [loadPeople]);
+
+  useLiveRefetch(useCallback(() => loadPeople({ silent: true }), [loadPeople]), LIVE_TOPICS);
 
   return (
     <main id="main" ref={ref}>

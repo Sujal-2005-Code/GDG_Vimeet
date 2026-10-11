@@ -1,24 +1,39 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Section from '../../components/layout/Section';
 import Avatar from '../../components/ui/Avatar';
 import Button from '../../components/ui/Button';
 import SectionHeader from '../../components/ui/SectionHeader';
+import useLiveRefetch from '../../hooks/useLiveRefetch';
+import { sameData } from '../../lib/liveContent';
 import { getPublicTeams } from '../../services/adminTeams';
+
+// Changes an admin can make that this section shows (see lib/liveContent.js).
+const LIVE_TOPICS = ['team'];
 
 const TeamPreview = () => {
   const [leads, setLeads] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    getPublicTeams()
+  // Loads the members flagged for the home page. Called on mount, and again
+  // (silently) whenever an admin saves a change in another tab or this tab is
+  // brought back to the front.
+  const loadLeads = useCallback(({ silent = false } = {}) => {
+    return getPublicTeams()
       .then((data) => {
-        const allMembers = data.flatMap((group) => group.members);
-        const homepageMembers = allMembers.filter((m) => m.showOnHomepage);
-        setLeads(homepageMembers);
+        const homepageMembers = data.flatMap((group) => group.members).filter((m) => m.showOnHomepage);
+        setLeads((prev) => (sameData(prev, homepageMembers) ? prev : homepageMembers));
       })
-      .catch((err) => console.error('Failed to load team preview:', err))
+      .catch((err) => {
+        if (!silent) console.error('Failed to load team preview:', err);
+      })
       .finally(() => setIsLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadLeads();
+  }, [loadLeads]);
+
+  useLiveRefetch(useCallback(() => loadLeads({ silent: true }), [loadLeads]), LIVE_TOPICS);
 
   return (
     <Section id="team-preview" labelledBy="team-title">
