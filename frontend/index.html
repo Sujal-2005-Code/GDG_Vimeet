@@ -4,20 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <script>
-      var isHome = location.pathname === '/';
-      // The hero lockup (site.brand.lockup) is the likely LCP on phones: start fetching it
-      // now instead of after React mounts. Home only — other routes don't use it as an <img>.
-      if (isHome) {
-        var preload = document.createElement('link');
-        preload.rel = 'preload';
-        preload.as = 'image';
-        preload.href = '/images/gdg-vishwaniketan-logo-1192x394.svg';
-        preload.setAttribute('fetchpriority', 'high');
-        document.head.appendChild(preload);
-      }
-    </script>
-
     <!-- Primary Meta -->
     <title>GDG On Campus Vishwaniketan (ViMEET) 2026-27</title>
     <meta name="title" content="GDG On Campus Vishwaniketan (ViMEET) 2026-27" />
