@@ -87,7 +87,7 @@ Tailwind CSS 4 with tokens declared once in `frontend/src/index.css` (`@theme`):
 ## Data and services
 
 - **Content lives in `frontend/src/data/`** (never hard-code copy in JSX): `site.js`, `events.js`, `story.js`, `recruitment.js`, `navigation.js`.
-- **Team and faculty come from the API**, not from files: `services/adminTeams.js` (`getPublicTeams`) and `services/adminFaculty.js` (`getPublicFaculty`), managed in the admin dashboard. `data/team.js` is the older static roster and is **not imported anywhere on `main`** (kept as reference for `backend/scripts/seed-teams.js`).
+- **Team and faculty come from the API**, not from files: `services/adminTeams.js` (`getPublicTeams`) and `services/adminFaculty.js` (`getPublicFaculty`), managed in the admin dashboard. `data/team.js` holds the 2025-26 roster, which the Team page shows under **Previous tenure teams** when the admin panel has no previous-tenure teams of its own (so the section also works while the API is down). **Do not run `backend/scripts/seed-teams.js` against a real database to "load" it:** it deletes every existing team member first, and the page counts any group named like an official team (for example "Technical Team") as the *current* tenure, so the 2025-26 Technical team would appear under the 2026-27 heading.
 - **`frontend/src/services/*`** are the only modules that call `fetch`. They use relative `/api/...` paths (`VITE_API_BASE_URL` can override).
 
 ## Live content updates

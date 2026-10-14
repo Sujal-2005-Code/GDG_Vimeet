@@ -2,6 +2,11 @@
  * 2025-26 previous tenure team data (extracted verbatim from the old
  * Team.jsx). Do not invent new members here — only real, previously
  * published data belongs in this file.
+ *
+ * The Team page lists `previousTenures` under "Previous tenure teams" whenever
+ * the admin panel (the team API) holds no previous-tenure teams of its own, so
+ * the section is never empty and still works while the API is down. If the
+ * admin panel does hold previous-tenure teams, those are shown instead.
  */
 export const guidance = [
   { name: 'Dr. B. R. Patil', role: 'Principal of ViMEET' },
@@ -118,4 +123,11 @@ export const previousTenureGroups = [
   },
 ];
 
-export default { guidance, previousTenureGroups };
+/**
+ * Earlier tenures, newest first. To add another year, append a
+ * { year: '2024-25', groups: [...] } entry (same shape as above) — nothing
+ * else needs to change.
+ */
+export const previousTenures = [{ year: '2025-26', groups: previousTenureGroups }];
+
+export default { guidance, previousTenureGroups, previousTenures };

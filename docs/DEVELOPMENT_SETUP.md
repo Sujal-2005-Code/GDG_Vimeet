@@ -63,7 +63,7 @@ node scripts/find-unused-assets.mjs      # candidates for removal (see ASSETS.md
 |---|---|
 | `401` on `/api/admin/me` in the console | Expected when signed out. After signing in it should be `200` |
 | Admin login "works" then every page returns 401 (deployed) | `CORS_ORIGIN` not set to the exact frontend origin, or the request bypassed the Vercel `/api` rewrite (cookie became cross-site) |
-| Team / faculty sections empty | Backend not running, or the collections are empty — add members in `/admin/team` and `/admin/faculty` |
+| Team / faculty sections empty | Backend not running, or the collections are empty — add members in `/admin/team` and `/admin/faculty`. (**Previous tenure teams** still shows the stored 2025-26 roster from `data/team.js`.) |
 | "Failed to load resource" for `/api/...` locally | Backend not started on port 3000 (the Vite proxy target) |
 | Chat shows only a question box | The assistant is disabled or unconfigured by design (see above) |
 | Port 5173 busy | Vite picks the next port; use the URL it prints |

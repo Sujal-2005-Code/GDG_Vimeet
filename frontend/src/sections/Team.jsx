@@ -10,6 +10,7 @@ import SectionHeader from '../components/ui/SectionHeader';
 import SocialIcon from '../components/ui/SocialIcon';
 import { getRecruitmentCta, recruitmentTeams } from '../data/recruitment';
 import { site } from '../data/site';
+import { previousTenures } from '../data/team';
 import { getPublicTeams } from '../services/adminTeams';
 import useLiveRefetch from '../hooks/useLiveRefetch';
 import usePageMeta from '../hooks/usePageMeta';
@@ -135,6 +136,10 @@ const Team = () => {
 
   const { current, previous } = splitTenure(teamGroups, site.chapterYear);
 
+  // Previous tenures. Teams the admin panel holds win; otherwise the stored roster in
+  // data/team.js is shown, so this section is never empty (and works while the API is down).
+  const tenures = previous.length > 0 ? [{ year: site.previousChapterYear, groups: previous }] : previousTenures;
+
   return (
     <main id="main" ref={ref}>
       <PageHeader
@@ -232,23 +237,19 @@ const Team = () => {
       <Section labelledBy="tenure-title">
         <SectionHeader
           id="tenure-title"
-          overline="Previous tenure"
-          title={`Core team ${site.previousChapterYear}`}
-          lede={`The team that led the chapter through the Cloud Study Jams, Nirmaan and the ${site.previousChapterYear} workshops.`}
+          overline={tenures.map((tenure) => tenure.year).join(' · ')}
+          title="Previous tenure teams"
+          lede={`The teams that led the chapter through the Cloud Study Jams, Nirmaan and the ${site.previousChapterYear} workshops.`}
         />
-        <div className="mt-10 space-y-3">
-          {isLoadingTeams ? (
-            <div className="py-12 text-center text-ink-2 text-sm border border-dashed border-line-strong rounded-card bg-surface">
-              <span className="inline-block size-5 rounded-full border-2 border-line-strong border-t-primary animate-spin mb-2" />
-              <p>Loading core team members...</p>
+        <div className="mt-10 space-y-10">
+          {tenures.map((tenure) => (
+            <div key={tenure.year}>
+              {tenures.length > 1 && <h3 className="mb-4 text-h3 text-ink">{tenure.year}</h3>}
+              <div className="space-y-3">
+                <TeamGroups groups={tenure.groups} />
+              </div>
             </div>
-          ) : previous.length === 0 ? (
-            <div className="py-12 text-center text-ink-2 text-sm border border-dashed border-line-strong rounded-card bg-surface">
-              <p>No team members found.</p>
-            </div>
-          ) : (
-            <TeamGroups groups={previous} />
-          )}
+          ))}
         </div>
       </Section>
     </main>

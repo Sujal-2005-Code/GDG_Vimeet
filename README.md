@@ -149,7 +149,7 @@ The signature motif is the **four-colour stroke** (`ColorStroke`): active nav it
 | events, dates, photo descriptions, the home "Moments" picks | `data/events.js` |
 | the scroll-story words and Study Jams figures (the Events page reads the same numbers) | `data/story.js` |
 | recruitment teams, interest clusters, whether applications are open | `data/recruitment.js`, `site.recruitmentOpen` (also flip `REGISTRATIONS_OPEN` in `backend/server.js`) |
-| team members | `data/team.js` |
+| previous-tenure team members (the "Previous tenure teams" section of the Team page) | `data/team.js` |
 
 ### How to add an event
 
