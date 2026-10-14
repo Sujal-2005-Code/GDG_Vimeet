@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import ChatWidget from './chat/ChatWidget';
+import FeedbackStrip from './FeedbackStrip';
 import Footer from './Footer';
 import NavBar from './layout/NavBar';
 import SkipLink from './layout/SkipLink';
@@ -31,6 +32,7 @@ const RootLayout = () => {
       <ScrollToTop />
       <NavBar />
       <Outlet />
+      <FeedbackStrip />
       <Footer />
       <ChatWidget />
     </>

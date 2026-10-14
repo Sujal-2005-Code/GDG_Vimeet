@@ -31,6 +31,7 @@ const SendToTeamBox = ({ defaultQuestion, source, onSendToTeam, submitted }) => 
         onChange={(e) => setQuestion(e.target.value)}
         className="w-full resize-none rounded-field border border-line-strong bg-surface px-3 py-2 text-base text-ink focus:border-primary sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
       />
+      <p className="text-xs text-ink-2">The team may share questions it answers on the Feedback page, without your name. Please don’t include personal details.</p>
       {submitted === 'error' && (
         <p role="alert" className="text-xs text-danger">Couldn't send that right now. Please try again later.</p>
       )}

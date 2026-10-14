@@ -15,6 +15,7 @@ const App = lazy(loadHome)
 if (window.location.pathname === '/') loadHome()
 const Team = lazy(() => import('./sections/Team.jsx'))
 const Contact = lazy(() => import('./sections/Contact.jsx'))
+const Feedback = lazy(() => import('./sections/Feedback.jsx'))
 const Events = lazy(() => import('./sections/Events.jsx'))
 const EventDetail = lazy(() => import('./sections/EventDetail.jsx'))
 const NotFound = lazy(() => import('./sections/NotFound.jsx'))
@@ -24,6 +25,7 @@ const AdminLogin = lazy(() => import('./sections/admin/AdminLogin.jsx'))
 const AdminGate = lazy(() => import('./sections/admin/AdminGate.jsx'))
 const AdminDashboard = lazy(() => import('./sections/admin/AdminDashboard.jsx'))
 const QueriesAdmin = lazy(() => import('./sections/admin/QueriesAdmin.jsx'))
+const FeedbackAdmin = lazy(() => import('./sections/admin/FeedbackAdmin.jsx'))
 const TeamAdmin = lazy(() => import('./sections/admin/TeamAdmin.jsx'))
 const FacultyAdmin = lazy(() => import('./sections/admin/FacultyAdmin.jsx'))
 
@@ -47,6 +49,7 @@ const router = createBrowserRouter([
       { path: '/', element: page(App) },
       { path: '/team', element: page(Team) },
       { path: '/contact', element: page(Contact) },
+      { path: '/feedback', element: page(Feedback) },
       { path: '/events', element: page(Events) },
       { path: '/events/:slug', element: page(EventDetail) },
       { path: '/join', element: page(Recruitment) },
@@ -85,6 +88,16 @@ const router = createBrowserRouter([
           <Suspense fallback={<AdminFallback />}>
             <AdminGate>
               <QueriesAdmin />
+            </AdminGate>
+          </Suspense>
+        ),
+      },
+      {
+        path: '/admin/feedback',
+        element: (
+          <Suspense fallback={<AdminFallback />}>
+            <AdminGate>
+              <FeedbackAdmin />
             </AdminGate>
           </Suspense>
         ),

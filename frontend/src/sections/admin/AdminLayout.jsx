@@ -4,11 +4,13 @@ import Icon from '../../components/ui/Icon';
 import Wordmark from '../../components/ui/Wordmark';
 import useFocusTrap from '../../hooks/useFocusTrap';
 import { adminLogout } from '../../services/adminAuth';
+import FeedbackNavBadge from './FeedbackNavBadge';
 
 const NAV_ITEMS = [
   { label: 'Dashboard', path: '/admin/dashboard', icon: 'grid' },
   { label: 'Applications', path: '/admin/applications', icon: 'users' },
   { label: 'User Queries', path: '/admin/queries', icon: 'chat' },
+  { label: 'Feedback', path: '/admin/feedback', icon: 'star' },
   { label: 'Core Team', path: '/admin/team', icon: 'user' },
   { label: 'Faculty', path: '/admin/faculty', icon: 'book' },
 ];
@@ -30,6 +32,7 @@ const SidebarContent = ({ username, onNavigate, onLogout, isLoggingOut }) => (
         <NavLink key={item.path} to={item.path} className={navLinkClass} onClick={onNavigate}>
           <Icon name={item.icon} className="size-5" />
           {item.label}
+          {item.path === '/admin/feedback' && <FeedbackNavBadge />}
         </NavLink>
       ))}
     </nav>

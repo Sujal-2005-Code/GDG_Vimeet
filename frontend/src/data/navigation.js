@@ -10,6 +10,7 @@ export const navItems = [
   { label: 'Events', path: '/events' },
   { label: 'Team', path: '/team' },
   { label: 'Contact', path: '/contact' },
+  { label: 'Feedback', path: '/feedback' },
 ];
 
 export const footerNavItems = [
@@ -18,6 +19,7 @@ export const footerNavItems = [
   { label: 'Team', path: '/team' },
   { label: 'Events', path: '/events' },
   { label: 'Contact', path: '/contact' },
+  { label: 'Feedback', path: '/feedback' },
   { label: 'Join Us', path: '/join' },
 ];
 

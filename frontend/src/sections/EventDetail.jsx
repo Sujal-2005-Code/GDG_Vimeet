@@ -97,6 +97,20 @@ const EventPage = ({ event }) => {
         </ul>
       </Section>
 
+      {event.status === 'completed' && (
+        <Container className="pt-12 sm:pt-16">
+          <div className="flex flex-col gap-4 rounded-media border border-line bg-surface-2 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div>
+              <h2 className="text-h3 text-ink">Were you there?</h2>
+              <p className="mt-1 max-w-[56ch] text-ink-2">Tell us what worked and what we should do better next time.</p>
+            </div>
+            <Button to={`/feedback?category=event&about=${encodeURIComponent(event.title)}`} icon="arrow-right" className="shrink-0">
+              Share your feedback
+            </Button>
+          </div>
+        </Container>
+      )}
+
       <Container as="nav" aria-label="More events" className="grid gap-4 py-12 sm:grid-cols-2 sm:py-16">
         {[newer && { e: newer, dir: 'Newer' }, older && { e: older, dir: 'Older' }].filter(Boolean).map(({ e, dir }) => (
           <Link

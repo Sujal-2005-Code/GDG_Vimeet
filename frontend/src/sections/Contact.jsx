@@ -51,6 +51,9 @@ const Contact = () => {
               <Icon name="mail" className="size-5 shrink-0" />
               {site.email}
             </a>
+            <TextLink to="/feedback" icon="arrow-right" className="mt-1">
+              Share feedback on the website or an event
+            </TextLink>
           </div>
 
           <div>

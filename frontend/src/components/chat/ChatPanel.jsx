@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import ChatMessage from './ChatMessage';
 import { useChat } from '../../hooks/useChat';
 import { site } from '../../data/site';
@@ -128,7 +129,11 @@ const ChatPanel = ({ onClose, suggestions }) => {
           </button>
         </div>
         <p className="mt-2 text-center text-xs text-ink-2">
-          {site.chatbot.name} is automated and can be wrong. Email {site.email} to reach a person.
+          {site.chatbot.name} is automated and can be wrong. Email {site.email} to reach a person, or{' '}
+          <Link to="/feedback" onClick={onClose} className="font-medium text-primary-strong hover:underline">
+            share feedback
+          </Link>
+          .
         </p>
       </div>
     </div>

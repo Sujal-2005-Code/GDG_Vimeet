@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getQueries, updateQueryStatus, deleteQuery } from '../../services/adminQueries';
+import { getQueries, updateQuery, updateQueryStatus, deleteQuery } from '../../services/adminQueries';
+import PublishPanel from './PublishPanel';
 
 const STATUS_FLOW = { new: 'reviewing', reviewing: 'resolved', resolved: 'resolved' };
 
@@ -83,6 +84,12 @@ const QueriesAdmin = () => {
     }
   };
 
+  // Used by the public Q&A editor, which shows the server's own message when a save is refused.
+  const handleSavePublic = async (query, patch) => {
+    const updated = await updateQuery(query._id, patch);
+    setQueries((current) => current.map((q) => (q._id === updated._id ? updated : q)));
+  };
+
   const newCount = queries.filter((q) => q.status === 'new').length;
 
   return (
@@ -97,7 +104,8 @@ const QueriesAdmin = () => {
           )}
         </div>
         <p className="text-sm text-ink-2 mt-1">
-          Questions visitors submitted directly, or handed off by the chatbot when it couldn't help.
+          Questions visitors submitted directly, or handed off by the chatbot when it couldn't help. Use “Public answer…” to answer one on the website:
+          write the question without personal details, add your answer, then publish.
         </p>
       </div>
 
@@ -132,7 +140,8 @@ const QueriesAdmin = () => {
       ) : (
         <div className="rounded-2xl border border-line bg-surface divide-y divide-line overflow-hidden">
           {queries.map((query) => (
-            <div key={query._id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div key={query._id} className="p-4 sm:p-5">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-ink leading-relaxed break-words">{query.question}</p>
                 <div className="flex items-center gap-2 flex-wrap mt-2">
@@ -141,6 +150,9 @@ const QueriesAdmin = () => {
                   </span>
                   <span className="text-ink-2">•</span>
                   <span className="text-xs text-ink-2">{SOURCE_LABELS[query.source] ?? query.source}</span>
+                  {query.published && (
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full border border-success/40 bg-success-tint text-success">On the website</span>
+                  )}
                 </div>
               </div>
 
@@ -202,6 +214,8 @@ const QueriesAdmin = () => {
                   </button>
                 )}
               </div>
+              </div>
+              <PublishPanel kind="question" item={query} onSave={(patch) => handleSavePublic(query, patch)} />
             </div>
           ))}
         </div>

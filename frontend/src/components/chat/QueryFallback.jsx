@@ -106,6 +106,7 @@ const QueryFallback = ({ onClose }) => {
                     {question.length}/{MAX_CHARS}
                   </span>
                 </div>
+                <p className="text-xs text-ink-2">The team may share questions it answers on the Feedback page, without your name. Please don’t include personal details.</p>
                 {status === 'error' && (
                   <p id="fallback-error" role="alert" className="text-sm text-danger">
                     {errorMessage}

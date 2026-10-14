@@ -476,16 +476,17 @@
     "category": "website-navigation",
     "question": "What pages does this website have?",
     "variations": ["How do I navigate the site?", "What can I find here?"],
-    "answer": "There are five public pages: Home, Team, Events, Contact and Join Us (the recruitment form). The navigation bar at the top links to all of them.",
+    "answer": "The public pages are Home, Team, Events, Contact, Feedback and Join Us (the recruitment form). The navigation bar at the top links to them.",
     "tags": ["navigation"],
     "links": [
       { "label": "Home", "href": "/" },
       { "label": "Team", "href": "/team" },
-      { "label": "Events", "href": "/events" }
+      { "label": "Events", "href": "/events" },
+      { "label": "Feedback", "href": "/feedback" }
     ],
     "sources": ["frontend/src/main.jsx", "frontend/src/data/navigation.js"],
     "status": "confirmed",
-    "lastReviewed": "2026-09-16",
+    "lastReviewed": "2026-10-14",
     "featured": false
   },
   {
@@ -3118,6 +3119,175 @@
     "sources": ["backend/middleware/chatRateLimit.js"],
     "status": "confirmed",
     "lastReviewed": "2026-09-16",
+    "featured": false
+  },
+  {
+    "id": "feedback-and-questions-01",
+    "category": "feedback-and-questions",
+    "question": "How can I give feedback?",
+    "variations": [
+      "Where can I send feedback?",
+      "I have a suggestion for the club",
+      "I want to share my thoughts about the website",
+      "Is there a feedback form?"
+    ],
+    "answer": "Yes, there is a feedback form on the Feedback page. You'll find it in the menu and in the footer. Choose what it's about, write your message and send it. Your name and email are optional.",
+    "tags": ["feedback"],
+    "links": [{ "label": "Give feedback", "href": "/feedback" }],
+    "sources": ["frontend/src/sections/Feedback.jsx", "frontend/src/data/navigation.js"],
+    "status": "confirmed",
+    "lastReviewed": "2026-10-14",
+    "featured": false
+  },
+  {
+    "id": "feedback-and-questions-02",
+    "category": "feedback-and-questions",
+    "question": "Can I report a problem with the website?",
+    "variations": [
+      "Something on the site is broken",
+      "I found a bug",
+      "A page is not loading",
+      "The form isn't working"
+    ],
+    "answer": "Yes. On the Feedback page choose \"Something isn't working\" and describe what happened and which page it was on. For anything urgent you can also email gdgvimeet@gmail.com.",
+    "tags": ["feedback", "bug"],
+    "links": [
+      { "label": "Give feedback", "href": "/feedback" },
+      { "label": "Contact", "href": "/contact" }
+    ],
+    "sources": ["frontend/src/sections/Feedback.jsx"],
+    "status": "confirmed",
+    "lastReviewed": "2026-10-14",
+    "featured": false
+  },
+  {
+    "id": "feedback-and-questions-03",
+    "category": "feedback-and-questions",
+    "question": "Will someone reply to my feedback?",
+    "variations": ["Do you answer feedback?", "How will I hear back?", "Will I get a response?"],
+    "answer": "The core team reads the feedback. If you leave an email address they may reply to you by email, and some replies are also shown publicly under the message on the Feedback page. A reply isn't guaranteed for every message, and without an email address the team can't write back to you personally.",
+    "tags": ["feedback", "reply"],
+    "links": [{ "label": "Give feedback", "href": "/feedback" }],
+    "sources": ["frontend/src/sections/Feedback.jsx", "backend/routes/adminFeedback.js"],
+    "status": "confirmed",
+    "lastReviewed": "2026-10-14",
+    "featured": false
+  },
+  {
+    "id": "feedback-and-questions-04",
+    "category": "feedback-and-questions",
+    "question": "Is my feedback public? Will my name or email be shown?",
+    "variations": [
+      "Who can see my feedback?",
+      "Will you publish my name?",
+      "Is the feedback form private?"
+    ],
+    "answer": "Feedback is private by default and only the core team can see it. If you tick the box on the form, the team may choose to show your feedback on the Feedback page with your first name and last initial (or as \"A visitor\" if you gave no name). Your email address is never shown on the website.",
+    "tags": ["feedback", "privacy"],
+    "links": [{ "label": "Give feedback", "href": "/feedback" }],
+    "sources": ["backend/utils/publicBoard.js", "backend/routes/feedbackPublic.js"],
+    "status": "confirmed",
+    "lastReviewed": "2026-10-14",
+    "featured": false
+  },
+  {
+    "id": "feedback-and-questions-05",
+    "category": "feedback-and-questions",
+    "question": "Can I give feedback anonymously?",
+    "variations": ["Do I have to give my name?", "Do I need to enter my email?", "Can I leave the name blank?"],
+    "answer": "Yes. Your name and email are both optional, and you can leave them blank. Without an email address the team can't reply to you personally.",
+    "tags": ["feedback", "anonymous"],
+    "links": [{ "label": "Give feedback", "href": "/feedback" }],
+    "sources": ["backend/utils/validateFeedback.js"],
+    "status": "confirmed",
+    "lastReviewed": "2026-10-14",
+    "featured": false
+  },
+  {
+    "id": "feedback-and-questions-06",
+    "category": "feedback-and-questions",
+    "question": "Where can I see feedback and questions from other people?",
+    "variations": [
+      "Is there a page with other people's feedback?",
+      "Where are the team's replies?",
+      "Can I see answers to questions others asked?"
+    ],
+    "answer": "At the bottom of the Feedback page there is a section with feedback, questions and the team's replies that the team has approved for public display. Nothing appears there until the team has reviewed it.",
+    "tags": ["feedback", "questions"],
+    "links": [{ "label": "Feedback page", "href": "/feedback" }],
+    "sources": ["frontend/src/components/feedback/PublicFeedback.jsx", "backend/routes/feedbackPublic.js"],
+    "status": "confirmed",
+    "lastReviewed": "2026-10-14",
+    "featured": false
+  },
+  {
+    "id": "feedback-and-questions-07",
+    "category": "feedback-and-questions",
+    "question": "How can I ask the team a question?",
+    "variations": [
+      "I have a question for the team",
+      "How do I get a personal answer?",
+      "Can I send you a question?"
+    ],
+    "answer": "You can ask me here. If I can't answer, I'll offer a button to send your question to the team. You can also email gdgvimeet@gmail.com or use the form on the Contact page. The team may share questions it answers on the Feedback page without your name, so please don't include personal details.",
+    "tags": ["questions", "contact"],
+    "links": [
+      { "label": "Contact", "href": "/contact" },
+      { "label": "Feedback page", "href": "/feedback" }
+    ],
+    "sources": ["frontend/src/components/chat/ChatMessage.jsx", "backend/routes/queries.js"],
+    "status": "confirmed",
+    "lastReviewed": "2026-10-14",
+    "featured": false
+  },
+  {
+    "id": "feedback-and-questions-08",
+    "category": "feedback-and-questions",
+    "question": "Can I give feedback about a specific event?",
+    "variations": [
+      "How do I review an event?",
+      "I want to say something about a workshop",
+      "Where do I rate an event?"
+    ],
+    "answer": "Yes. Open the event's page under Events and use the \"Share your feedback\" button, or choose \"An event\" on the Feedback page and mention which event you mean.",
+    "tags": ["feedback", "events"],
+    "links": [
+      { "label": "Events", "href": "/events" },
+      { "label": "Give feedback", "href": "/feedback" }
+    ],
+    "sources": ["frontend/src/sections/EventDetail.jsx", "frontend/src/sections/Feedback.jsx"],
+    "status": "confirmed",
+    "lastReviewed": "2026-10-14",
+    "featured": false
+  },
+  {
+    "id": "feedback-and-questions-09",
+    "category": "feedback-and-questions",
+    "question": "Can you send my feedback to the team for me?",
+    "variations": ["Can you pass on my feedback?", "Tell the team I said this"],
+    "answer": "I can't submit feedback for you, because I can't take actions on the website. Please use the form on the Feedback page. If I couldn't answer one of your questions, I'll offer a button to send that question to the team.",
+    "tags": ["feedback", "bot", "limits"],
+    "links": [{ "label": "Give feedback", "href": "/feedback" }],
+    "sources": ["backend/utils/faqContext.js", "frontend/src/components/chat/ChatMessage.jsx"],
+    "status": "confirmed",
+    "lastReviewed": "2026-10-14",
+    "featured": false
+  },
+  {
+    "id": "feedback-and-questions-10",
+    "category": "feedback-and-questions",
+    "question": "How do I get my feedback or email address deleted?",
+    "variations": [
+      "Remove my feedback",
+      "Delete my message",
+      "I don't want my feedback shown any more"
+    ],
+    "answer": "Email gdgvimeet@gmail.com, say what you sent and roughly when, and the team can delete it or take it off the public page.",
+    "tags": ["feedback", "privacy"],
+    "links": [{ "label": "Contact", "href": "/contact" }],
+    "sources": ["backend/routes/adminFeedback.js"],
+    "status": "confirmed",
+    "lastReviewed": "2026-10-14",
     "featured": false
   }
 ]

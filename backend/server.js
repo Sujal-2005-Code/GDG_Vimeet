@@ -16,6 +16,9 @@ const adminRoutes = require('./routes/admin');
 const chatRoutes = require('./routes/chat');
 const queriesRoutes = require('./routes/queries');
 const adminQueriesRoutes = require('./routes/adminQueries');
+const feedbackRoutes = require('./routes/feedback');
+const adminFeedbackRoutes = require('./routes/adminFeedback');
+const feedbackPublicRoutes = require('./routes/feedbackPublic');
 const teamsRoutes = require('./routes/teams');
 const adminTeamsRoutes = require('./routes/adminTeams');
 const facultyRoutes = require('./routes/faculty');
@@ -109,6 +112,11 @@ app.get('/api/health', (req, res) => {
       'GET /api/admin/queries',
       'PATCH /api/admin/queries/:id',
       'DELETE /api/admin/queries/:id',
+      'POST /api/feedback',
+      'GET /api/feedback/public',
+      'GET /api/admin/feedback',
+      'PATCH /api/admin/feedback/:id',
+      'DELETE /api/admin/feedback/:id',
     ],
   });
 });
@@ -117,6 +125,9 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/queries', queriesRoutes);
 app.use('/api/admin/queries', adminQueriesRoutes);
+app.use('/api/feedback/public', feedbackPublicRoutes);
+app.use('/api/feedback', feedbackRoutes);
+app.use('/api/admin/feedback', adminFeedbackRoutes);
 app.use('/api/teams', teamsRoutes);
 app.use('/api/admin/teams', adminTeamsRoutes);
 app.use('/api/faculty', facultyRoutes);
