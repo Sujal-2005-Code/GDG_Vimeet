@@ -17,14 +17,11 @@ function signAdminToken(username) {
 }
 
 function cookieOptions() {
-  // Don't rely on NODE_ENV alone — some hosts don't set it reliably.
-  // CORS_ORIGIN being configured is this codebase's own existing signal for
-  // "deployed", so treat either as production for cookie security flags.
-  const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.CORS_ORIGIN);
+  const isProduction = process.env.NODE_ENV === 'production';
   return {
     httpOnly: true,
     secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
+    sameSite: 'lax',
     maxAge: TOKEN_TTL_MS,
     path: '/',
   };

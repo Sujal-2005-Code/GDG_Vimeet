@@ -12,6 +12,7 @@ const { sendEmailMessage } = require('./utils/email');
 const { requireAdmin } = require('./middleware/adminAuth');
 const { applicationRateLimit } = require('./middleware/applicationRateLimit');
 const { validateApplication } = require('./utils/validateApplication');
+const { getMongoUri } = require('./utils/mongoConnection');
 const adminRoutes = require('./routes/admin');
 const chatRoutes = require('./routes/chat');
 const queriesRoutes = require('./routes/queries');
@@ -22,8 +23,7 @@ const facultyRoutes = require('./routes/faculty');
 const adminFacultyRoutes = require('./routes/adminFaculty');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/gdg_vimeet';
+const PORT = process.env.PORT || 5000;
 
 // Recruitment intake switch — mirrors `recruitmentOpen` in
 // frontend/src/data/site.js. The frontend hides the form when closed, but
@@ -31,19 +31,17 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/gdg_vi
 // Flip both back to true (and redeploy) to reopen applications.
 const REGISTRATIONS_OPEN = false;
 
-// Behind Railway's reverse proxy so req.ip / secure cookies reflect the
-// real client instead of the proxy.
+// Behind the hosting provider's reverse proxy so req.ip / secure cookies
+// reflect the real client instead of the proxy.
 app.set('trust proxy', 1);
 
-// CORS: restrict to the deployed Vercel frontend (+ local dev) when configured,
-// otherwise allow all origins so local/dev setups keep working out of the box.
-// Note: the admin login cookie is cross-site, so CORS_ORIGIN MUST be set to
-// the exact frontend origin(s) in production — credentialed requests are
-// rejected by browsers when the origin is left as a wildcard.
-const allowedOrigins = (process.env.CORS_ORIGIN || '')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
+// CORS_ORIGIN may add the production frontend's exact origin(s).
+const allowedOrigins = new Set([
+  'https://gdg-vimeet.vercel.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  ...(process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim()).filter(Boolean),
+]);
 
 // Middleware
 // Standard security headers (nosniff, no X-Powered-By, frame/referrer rules…).
@@ -51,28 +49,17 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '')
 // the cross-origin resource policy stays permissive so the CORS setup below is
 // the single place that decides which origins may call the API.
 app.use(helmet({ hsts: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors(
-  allowedOrigins.length
-    ? {
-        origin: (origin, callback) => {
-          if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-          callback(new Error('Not allowed by CORS'));
-        },
-        credentials: true,
-      }
-    // `origin: true` reflects the request's Origin header instead of `*`,
-    // which is required for credentialed (cookie-based) requests to work.
-    : { origin: true, credentials: true }
-));
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    callback(new Error('Not allowed by CORS'));
+  },
+  credentials: true,
+}));
 // Capped: the largest legitimate payload is a recruitment form submission.
 // Without a limit, any public endpoint will accept multi-megabyte bodies.
 app.use(express.json({ limit: '16kb' }));
 app.use(cookieParser());
-
-// Connect to MongoDB
-mongoose.connect(MONGODB_URI)
-  .then(() => console.log('Connected to MongoDB successfully'))
-  .catch((err) => console.error('MongoDB connection error:', err));
 
 /**
  * Trigger Excel sync with all applications from DB
@@ -91,9 +78,15 @@ async function updateExcelSheet() {
 // Public health check — tells you at a glance which build is running, so a
 // stale deploy is obvious without digging through dashboards.
 const STARTED_AT = new Date().toISOString();
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ok',
+const MONGO_STATES = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+function healthCheck(req, res) {
+  const readyState = mongoose.connection.readyState;
+  res.status(200).json({
+    status: readyState === 1 ? 'ok' : 'degraded',
+    mongo: {
+      connected: readyState === 1,
+      state: MONGO_STATES[readyState] || 'unknown',
+    },
     startedAt: STARTED_AT,
     routes: [
       'POST /api/applications',
@@ -111,7 +104,9 @@ app.get('/api/health', (req, res) => {
       'DELETE /api/admin/queries/:id',
     ],
   });
-});
+}
+app.get('/health', healthCheck);
+app.get('/api/health', healthCheck);
 
 app.use('/api/admin', adminRoutes);
 app.use('/api/chat', chatRoutes);
@@ -344,6 +339,40 @@ app.delete('/api/applications/:id', requireAdmin, async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Backend server running on http://localhost:${PORT}`);
+function safeMongoError(error) {
+  return String(error?.message || error)
+    .replace(/mongodb(?:\+srv)?:\/\/[^\s"'`]+/gi, '[redacted MongoDB URI]');
+}
+
+async function startServer() {
+  const mongoUri = getMongoUri();
+
+  try {
+    await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 15000 });
+  } catch (error) {
+    console.error(
+      `MongoDB connection failed: ${safeMongoError(error)}. Check the MONGODB_URI and Atlas Network Access settings; URL-encode reserved characters in credentials.`
+    );
+    throw new Error('Backend startup aborted because MongoDB could not be reached.');
+  }
+
+  console.log('Connected to MongoDB successfully.');
+  mongoose.connection.on('disconnected', () => {
+    console.warn('MongoDB disconnected; Mongoose will attempt to reconnect.');
+  });
+  mongoose.connection.on('reconnected', () => {
+    console.log('MongoDB reconnected successfully.');
+  });
+  mongoose.connection.on('error', (error) => {
+    console.error(`MongoDB connection error: ${safeMongoError(error)}`);
+  });
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Backend server listening on 0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch((error) => {
+  console.error(error.message);
+  process.exit(1);
 });

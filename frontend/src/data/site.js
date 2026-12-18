@@ -97,9 +97,8 @@ export const site = {
   contactFormUrl:
     'https://docs.google.com/forms/d/e/1FAIpQLSd9hYJ48DFNnZtp-3kJKhGfYw-pR0M2-Nf47TYAGSJnH_7toA/viewform?embedded=true',
 
-  // Recruitment application backend (see frontend/src/services/db.js) —
-  // relative by default so API calls stay same-origin through Vercel's
-  // /api rewrite proxy; VITE_API_BASE_URL overrides this if ever needed.
+  // Recruitment application backend (see frontend/src/services/db.js).
+  // Leave VITE_API_BASE_URL unset to use Vercel's same-origin /api proxy.
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL || '',
 
   // The FAQ chatbot's public-facing identity — the one place this is

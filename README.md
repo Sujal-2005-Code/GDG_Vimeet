@@ -25,22 +25,24 @@ Browser
   │
   ├─ static assets ───────────────► Vercel (React 19 + Vite, frontend/)
   │
-  └─ /api/* ─── rewrite ──────────► Railway (Express 5, backend/) ─── MongoDB Atlas
+  └─ /api/* ── same-origin rewrite ─► Vercel proxy ─► Render (Express 5, backend/) ─── MongoDB Atlas
                                           │
                                           ├─ Brevo (confirmation email)
                                           └─ Claude / Gemini (FAQ assistant)
 ```
 
-Two npm workspaces (`frontend/`, `backend/`) in one repo, one root lockfile. The frontend never talks to the backend's own domain directly — Vercel rewrites `/api/*` to the Railway service, so every request the browser makes is same-origin.
+Two npm workspaces (`frontend/`, `backend/`) in one repo, one root lockfile. The frontend calls relative `/api/*` URLs by default; Vercel rewrites those requests to Render without changing the browser-visible origin.
 
-### Why the `/api` rewrite exists
+### API proxy and admin cookies
 
-Admin auth is a JWT in an httpOnly cookie. With the frontend on `*.vercel.app` and the backend on `*.up.railway.app`, that cookie is cross-site — and Chrome and Safari's third-party-cookie policies drop it outright, `SameSite=None; Secure` or not. Login would appear to succeed and then every following request would silently come back 401. Routing everything through the Vercel rewrite makes the cookie first-party instead, which is the actual fix (see `frontend/src/services/db.js` and both `vercel.json` files).
+The Vercel configs proxy `/api/*` to `https://gdg-vimeet.onrender.com`. Leave `VITE_API_BASE_URL` empty in Vercel to keep API calls same-origin; it is available only as an explicit override.
+
+Admin sessions use an httpOnly, `Secure`, `SameSite=Lax` cookie. The same-origin Vercel rewrite keeps the cookie first-party in the browser.
 
 ### Admin auth
 
 - Password is a bcrypt hash in an environment variable — never in the repo (`backend/scripts/hash-password.js` generates it).
-- Session is a JWT in an httpOnly, `Secure`, `SameSite=None` cookie — not `localStorage`, so it can't be read or exfiltrated by client-side JavaScript.
+- Session is a JWT in an httpOnly, `Secure`, `SameSite=Lax` cookie — not `localStorage`, so it can't be read or exfiltrated by client-side JavaScript.
 - The frontend holds **no** client-side "is admin" state. `AdminGate` asks the backend `GET /api/admin/me` on every mount and renders nothing until it answers (`frontend/src/hooks/useAdminSession.js`).
 - Every admin route is enforced server-side by `requireAdmin` (`backend/middleware/adminAuth.js`) — a hidden frontend route is not a security boundary here, the backend is.
 - Login attempts are rate-limited per IP; admin responses are sent `Cache-Control: no-store`.
@@ -70,23 +72,36 @@ cp backend/.env.example backend/.env
 node backend/scripts/hash-password.js "your-chosen-password"
 # paste the output into ADMIN_USERNAME / ADMIN_PASSWORD_HASH / JWT_SECRET in backend/.env
 
-npm run start:backend    # http://localhost:3000
-npm run dev:frontend     # http://localhost:5173, proxies /api to :3000
+npm run start:backend    # http://localhost:5000
+npm run dev:frontend     # http://localhost:5173, proxies /api to :5000
 ```
 
 ### Environment variables
 
 | Variable | Where | Purpose |
 |---|---|---|
-| `MONGODB_URI` | backend | Database connection |
+| `MONGODB_URI` | Render backend | MongoDB Atlas connection string |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET` | backend | Admin login (see `hash-password.js` above) |
-| `CORS_ORIGIN` | backend | Exact deployed frontend origin(s) — required for the admin cookie in production |
+| `CORS_ORIGIN` | Render backend | Comma-separated exact frontend origins for direct API access or custom domains |
 | `BREVO_API_KEY`, `EMAIL_USER` | backend | Applicant confirmation emails (skipped silently if unset) |
 | `LLM_PROVIDER`, `ANTHROPIC_API_KEY`, `CHAT_MODEL` | backend | FAQ assistant, Claude — **a Claude Pro subscription does not include API access**; this is a separate pay-as-you-go key from console.anthropic.com |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | backend | FAQ assistant, Gemini fallback |
 | `CHAT_ENABLED` | backend | Set `false` to disable the assistant instantly |
+| `VITE_API_BASE_URL` | Vercel | Optional API override; leave empty to use the same-origin rewrite |
 
 Full list with comments: `backend/.env.example`.
+
+### Deploying the backend to Render
+
+Create a **Web Service** for this repository with:
+
+- **Root Directory:** `backend`
+- **Build Command:** `npm install`
+- **Start Command:** `npm start`
+
+The backend is plain JavaScript, so it has no separate build step. Render provides `PORT` automatically; do not set it manually. Set `NODE_ENV=production` and the backend environment variables listed above. The Vercel `/api` rewrite is configured for `https://gdg-vimeet.onrender.com`; leave `VITE_API_BASE_URL` empty.
+
+For MongoDB Atlas, add `0.0.0.0/0` under **Network Access** because Render's free tier does not provide a stable outbound IP address. Restrict database credentials to the required database and permissions.
 
 ## Scripts
 

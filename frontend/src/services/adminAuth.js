@@ -5,8 +5,8 @@
  * network call the backend verifies; nothing is inferred from localStorage
  * or a hardcoded value.
  */
-// See frontend/src/services/db.js for why this is always a relative path —
-// the admin session cookie must be same-origin or browsers silently drop it.
+// The default /api path uses Vercel's same-origin proxy so admin cookies
+// remain first-party in the browser.
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 export const adminLogin = async (username, password) => {

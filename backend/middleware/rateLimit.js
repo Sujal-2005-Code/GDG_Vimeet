@@ -4,7 +4,7 @@
 // so the budget itself is what is being protected.
 //
 // In-memory and therefore single-instance only, which is fine: the backend
-// runs as one long-lived Railway process. Each createRateLimiter() call owns
+// runs as one long-lived backend process. Each createRateLimiter() call owns
 // an independent counter map, so unrelated endpoints never share a quota.
 const PRUNE_ABOVE = 1000;
 

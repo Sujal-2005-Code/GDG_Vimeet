@@ -3,15 +3,8 @@
  * Handles applicant persistence with Node.js + MongoDB backend
  */
 
-// Always a relative path: in dev, Vite's proxy (vite.config.js) forwards
-// /api to the local backend; in production, vercel.json rewrites /api to
-// the Railway backend. This keeps every request same-origin from the
-// browser's point of view, which matters because the admin session is a
-// cookie — a cross-site cookie between two unrelated domains (Vercel and
-// Railway) gets silently dropped by modern browsers' third-party cookie
-// blocking (Chrome, Safari ITP) even with SameSite=None; Secure set
-// correctly server-side. VITE_API_BASE_URL remains as an explicit escape
-// hatch for pointing straight at a backend, bypassing the proxy.
+// A blank base uses Vite's local proxy in dev and Vercel's same-origin
+// Render proxy in production. VITE_API_BASE_URL can explicitly override it.
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 export const getApplications = async () => {

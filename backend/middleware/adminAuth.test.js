@@ -141,3 +141,25 @@ test('setAdminCookie / clearAdminCookie use the same cookie name and path', () =
   assert.equal(res.cookies[COOKIE_NAME].options.httpOnly, true);
   assert.deepEqual(res.cleared, [COOKIE_NAME]);
 });
+
+test('admin cookies are secure in production and use same-site lax', () => {
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousCorsOrigin = process.env.CORS_ORIGIN;
+  process.env.NODE_ENV = 'production';
+  delete process.env.CORS_ORIGIN;
+
+  try {
+    const res = mockRes();
+    setAdminCookie(res, 'test-admin');
+    const { options } = res.cookies[COOKIE_NAME];
+
+    assert.equal(options.httpOnly, true);
+    assert.equal(options.secure, true);
+    assert.equal(options.sameSite, 'lax');
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    if (previousCorsOrigin === undefined) delete process.env.CORS_ORIGIN;
+    else process.env.CORS_ORIGIN = previousCorsOrigin;
+  }
+});
